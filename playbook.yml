@@ -1,0 +1,39 @@
+---
+- name: AWX Linux Server Test
+  hosts: all
+  gather_facts: yes
+  become: yes
+
+  tasks:
+
+    - name: Display hostname
+      ansible.builtin.debug:
+        msg: "Hostname is {{ ansible_hostname }}"
+
+    - name: Display OS information
+      ansible.builtin.debug:
+        msg: "Operating System: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Check disk usage
+      ansible.builtin.shell: df -h /
+      register: disk_usage
+      changed_when: false
+
+    - name: Display disk usage
+      ansible.builtin.debug:
+        var: disk_usage.stdout
+
+    - name: Create AWX test file
+      ansible.builtin.file:
+        path: /tmp/awx-test.txt
+        state: touch
+        mode: '0644'
+
+    - name: Write message to test file
+      ansible.builtin.copy:
+        content: |
+          This file was created by Ansible AWX.
+          Host: {{ ansible_hostname }}
+          Date: {{ ansible_date_time.date }}
+        dest: /tmp/awx-test.txt
+        mode: '0644'
